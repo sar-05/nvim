@@ -19,6 +19,7 @@ vim.o.wrap = false
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 vim.o.laststatus = 3
 vim.g.netrw_altfile = 1
+vim.wo.foldlevel = 99
 
 -- Disable optional providers
 vim.g.loaded_node_provider = 0
@@ -77,13 +78,54 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
 	end,
 })
 
+-- download plugins
 if vim.fn.executable("git") == 1 then
 	vim.pack.add({
 		{ src = "https://github.com/vague-theme/vague.nvim" },
+		{ src = "https://github.com/nvim-treesitter/nvim-treesitter" },
 	})
 else
 	vim.notify("Unable to install plugins, no git binary found", vim.log.levels.WARN)
 end
+
+-- trigger parsers update when nvim-treesitter plugin is updated
+vim.api.nvim_create_autocmd("PackChanged", {
+	desc = "Handle nvim-treesitter updates",
+	group = vim.api.nvim_create_augroup("nvim-treesitter", { clear = true }),
+	callback = function(event)
+		local name, kind = event.data.spec.name, event.data.kind
+		if kind == "update" and name == "nvim-treesitter" then
+			if not vim.fn.executable("tree-sitter") then
+				vim.notify(
+					"Couldn't update nvim-treesitter parsers: Missing tree-sitter-cli in path",
+					vim.log.levels.WARN
+				)
+				return
+			end
+			vim.notify("nvim-treesitter updated, running TSUpdate...", vim.log.levels.INFO)
+			local ok = pcall(function()
+				vim.cmd("TSUpdate")
+			end)
+			if ok then
+				vim.notify("TSUpdate completed successfully!", vim.log.levels.INFO)
+			else
+				vim.notify("TSUpdate command failed, skipping", vim.log.levels.WARN)
+			end
+		end
+	end,
+})
+
+-- configure tree-sitter parsers
+require("nvim-treesitter").install({ "bash", "lua", "c", "kdl", "python", "toml" })
+
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = { "sh", "lua", "c", "kdl", "python", "toml" },
+	callback = function()
+		vim.treesitter.start()
+		vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+		vim.wo.foldmethod = "expr"
+	end,
+})
 
 -- set colorscheme
 local colorscheme_status, err = pcall(vim.cmd.colorscheme, "vague")
