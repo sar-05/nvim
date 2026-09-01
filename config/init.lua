@@ -19,6 +19,8 @@ vim.o.wrap = false
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 vim.o.laststatus = 3
 vim.g.netrw_altfile = 1
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
 vim.wo.foldlevel = 99
 
 -- Disable optional providers
@@ -82,11 +84,39 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
 if vim.fn.executable("git") == 1 then
 	vim.pack.add({
 		{ src = "https://github.com/vague-theme/vague.nvim" },
+		{ src = "https://github.com/stevearc/conform.nvim" },
+		{ src = "https://github.com/mason-org/mason.nvim" },
+		{ src = "https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim" },
 		{ src = "https://github.com/nvim-treesitter/nvim-treesitter" },
 	})
 else
 	vim.notify("Unable to install plugins, no git binary found", vim.log.levels.WARN)
 end
+
+-- configure mason
+require("mason").setup()
+
+-- configure mason-tool-installer
+require("mason-tool-installer").setup({
+	ensure_installed = {
+		"shfmt",
+		"stylua",
+		"taplo",
+	},
+})
+
+-- configure formatters by filetype through conform.nvim
+require("conform").setup({
+	formatters_by_ft = {
+		sh = { "shfmt" },
+		lua = { "stylua" },
+		toml = { "taplo" },
+	},
+})
+
+vim.keymap.set({ "n" }, "<leader>f", function()
+	require("conform").format()
+end, { desc = "Format buffer through conform" })
 
 -- trigger parsers update when nvim-treesitter plugin is updated
 vim.api.nvim_create_autocmd("PackChanged", {
