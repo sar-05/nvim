@@ -88,6 +88,7 @@ if vim.fn.executable("git") == 1 then
 		{ src = "https://github.com/mason-org/mason.nvim" },
 		{ src = "https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim" },
 		{ src = "https://github.com/nvim-treesitter/nvim-treesitter" },
+		{ src = "https://github.com/neovim/nvim-lspconfig" },
 	})
 else
 	vim.notify("Unable to install plugins, no git binary found", vim.log.levels.WARN)
@@ -102,6 +103,8 @@ require("mason-tool-installer").setup({
 		"shfmt",
 		"stylua",
 		"taplo",
+		"basedpyright",
+		"lua-language-server",
 	},
 })
 
@@ -156,6 +159,20 @@ vim.api.nvim_create_autocmd("FileType", {
 		vim.wo.foldmethod = "expr"
 	end,
 })
+
+-- Merge lua_ls configuration with custom
+vim.lsp.config("lua_ls", {
+	settings = {
+		Lua = {
+			runtime = { version = "LuaJIT" },
+			workspace = { checkThirdParty = false, library = { vim.env.VIMRUNTIME } },
+		},
+	},
+})
+
+-- enable language servers
+vim.lsp.enable("basedpyright")
+vim.lsp.enable("lua_ls")
 
 -- set colorscheme
 local colorscheme_status, err = pcall(vim.cmd.colorscheme, "vague")
