@@ -105,6 +105,12 @@ require("mason-tool-installer").setup({
 		"taplo",
 		"basedpyright",
 		"lua-language-server",
+		{
+			"markdownlint-cli2",
+			condition = function()
+				return vim.fn.executable("npm") == 1
+			end,
+		},
 	},
 })
 
@@ -114,6 +120,7 @@ require("conform").setup({
 		sh = { "shfmt" },
 		lua = { "stylua" },
 		toml = { "taplo" },
+		markdown = { "markdownlint-cli2" },
 	},
 })
 
