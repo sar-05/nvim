@@ -2,7 +2,8 @@
 
 set -euo pipefail
 
-readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+readonly SCRIPT_DIR
 readonly NVIM_SOURCE="$SCRIPT_DIR/.config/nvim"
 readonly EDITOR_SOURCE="$SCRIPT_DIR/.bashrc.d/set_editor.sh"
 readonly DESKTOP_SOURCE="$SCRIPT_DIR/.local/share/applications/nvim.desktop"
@@ -13,10 +14,10 @@ readonly DESKTOP_TARGET="$HOME/.local/share/applications/nvim.desktop"
 
 usage() {
 	cat <<-'EOF'
-	Usage: ./config.sh <deploy|remove>
+		Usage: ./config.sh <deploy|remove>
 
-	  deploy  Check Neovim and symlink this configuration into $HOME.
-	  remove  Remove only the symlinks created by this script.
+		  deploy  Check Neovim and symlink this configuration into $HOME.
+		  remove  Remove only the symlinks created by this script.
 	EOF
 }
 
