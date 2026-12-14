@@ -6,11 +6,11 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
 readonly NVIM_SOURCE="$SCRIPT_DIR/.config/nvim"
 readonly EDITOR_SOURCE="$SCRIPT_DIR/.bashrc.d/set_editor.sh"
-readonly DESKTOP_SOURCE="$SCRIPT_DIR/.local/share/applications/nvim.desktop"
+readonly DESKTOP_SOURCE="$SCRIPT_DIR/.local/share/applications/org.neovim.nvim.desktop"
 
 readonly NVIM_TARGET="$HOME/.config/nvim"
 readonly EDITOR_TARGET="$HOME/.bashrc.d/set_editor.sh"
-readonly DESKTOP_TARGET="$HOME/.local/share/applications/nvim.desktop"
+readonly DESKTOP_TARGET="$HOME/.local/share/applications/org.neovim.nvim.desktop"
 
 usage() {
 	cat <<-'EOF'
