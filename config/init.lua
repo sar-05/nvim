@@ -102,13 +102,20 @@ require("mason-tool-installer").setup({
 	ensure_installed = {
 		"shfmt",
 		"stylua",
-		"taplo",
-		"basedpyright",
-		"lua-language-server",
 		{
-			"markdownlint-cli2",
+			"basedpyright",
 			condition = function()
-				return vim.fn.executable("npm") == 1
+				return vim.fn.executable("python3") == 1
+			end,
+		},
+		"ruff",
+		"lua-language-server",
+		"bash-language-server",
+		"clangd",
+		{
+			"clang-format",
+			condition = function()
+				return vim.fn.executable("python3") == 1
 			end,
 		},
 	},
@@ -117,10 +124,11 @@ require("mason-tool-installer").setup({
 -- configure formatters by filetype through conform.nvim
 require("conform").setup({
 	formatters_by_ft = {
+		c = { "clang-format" },
+		cpp = { "clang-format" },
 		sh = { "shfmt" },
 		lua = { "stylua" },
-		toml = { "taplo" },
-		markdown = { "markdownlint-cli2" },
+		python = { "ruff_format", "ruff_organize_imports" },
 	},
 })
 
@@ -156,10 +164,10 @@ vim.api.nvim_create_autocmd("PackChanged", {
 })
 
 -- configure tree-sitter parsers
-require("nvim-treesitter").install({ "bash", "lua", "c", "kdl", "python", "toml" })
+require("nvim-treesitter").install({ "bash", "lua", "c", "cpp", "python" })
 
 vim.api.nvim_create_autocmd("FileType", {
-	pattern = { "sh", "lua", "c", "kdl", "python", "toml" },
+	pattern = { "sh", "lua", "c", "cpp", "python" },
 	callback = function()
 		vim.treesitter.start()
 		vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
@@ -178,7 +186,9 @@ vim.lsp.config("lua_ls", {
 })
 
 -- enable language servers
+vim.lsp.enable("bashls")
 vim.lsp.enable("basedpyright")
+vim.lsp.enable("clangd")
 vim.lsp.enable("lua_ls")
 
 -- set colorscheme
