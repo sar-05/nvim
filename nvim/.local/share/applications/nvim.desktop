@@ -3,7 +3,7 @@ Name=Neovim
 GenericName=Text Editor
 Comment=Edit text files
 TryExec=foot
-Exec=foot --app-id=nvim -e nvim %F
+Exec=xdg-terminal-exec --app-id=nvim -e nvim %F
 Terminal=false
 Type=Application
 Keywords=Text;editor;
