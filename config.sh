@@ -21,21 +21,24 @@ usage() {
 	EOF
 }
 
+die() {
+	printf 'Error: %s\n' "$*" >&2
+	return 1
+}
+
 check_neovim() {
 	if ! command -v nvim >/dev/null 2>&1; then
-		printf 'Error: Neovim is not installed (nvim was not found in PATH).\n' >&2
-		return 1
+		die 'Neovim is not installed (nvim was not found in PATH).'
 	fi
 
 	local version_output version major minor
 	version_output="$(nvim --version 2>/dev/null)" || {
-		printf 'Error: Unable to determine the installed Neovim version.\n' >&2
-		return 1
+		die 'Unable to determine the installed Neovim version.'
 	}
 	version="${version_output%%$'\n'*}"
 
 	if [[ ! "$version" =~ ^NVIM[[:space:]]+v([0-9]+)\.([0-9]+)\.[0-9]+ ]]; then
-		printf 'Error: Unable to parse Neovim version from: %s\n' "$version" >&2
+		die "Unable to parse Neovim version from: $version"
 		return 1
 	fi
 
@@ -43,8 +46,7 @@ check_neovim() {
 	minor="${BASH_REMATCH[2]}"
 
 	if ((major == 0 && minor < 13)); then
-		printf 'Error: Neovim >= 0.13.0 is required; found %s.\n' "$version" >&2
-		return 1
+		die "Neovim >= 0.13.0 is required; found $version."
 	fi
 
 	printf 'Found %s.\n' "$version"
@@ -52,11 +54,9 @@ check_neovim() {
 
 check_source() {
 	if [[ "$1" != "$NVIM_SOURCE" && ! -f "$1" ]]; then
-		printf 'Error: Required file is missing: %s\n' "$1" >&2
-		return 1
+		die "Required file is missing: $1"
 	elif [[ "$1" == "$NVIM_SOURCE" && ! -d "$1" ]]; then
-		printf 'Error: Required directory is missing: %s\n' "$1" >&2
-		return 1
+		die "Required directory is missing: $1"
 	fi
 }
 
@@ -68,13 +68,11 @@ check_target() {
 		if [[ "$(readlink "$target")" == "$source" ]]; then
 			return 0
 		fi
-		printf 'Error: %s is a symlink to another location.\n' "$target" >&2
-		return 1
+		die "$target is a symlink to another location."
 	fi
 
 	if [[ -e "$target" ]]; then
-		printf 'Error: %s already exists and is not managed by this script.\n' "$target" >&2
-		return 1
+		die "$target already exists and is not managed by this script."
 	fi
 }
 
@@ -103,14 +101,7 @@ unlink() {
 	fi
 }
 
-deploy() {
-	check_neovim
-
-	local source target
-	for source in "$NVIM_SOURCE" "$EDITOR_SOURCE" "$DESKTOP_SOURCE"; do
-		check_source "$source"
-	done
-
+check_targets() {
 	# Check every destination before changing anything, and never overwrite
 	# existing configuration that is not already managed by this script.
 	for target in "$NVIM_TARGET" "$EDITOR_TARGET" "$DESKTOP_TARGET"; do
@@ -121,6 +112,17 @@ deploy() {
 		esac
 		check_target "$source" "$target"
 	done
+}
+
+deploy() {
+	check_neovim
+
+	local source target
+	for source in "$NVIM_SOURCE" "$EDITOR_SOURCE" "$DESKTOP_SOURCE"; do
+		check_source "$source"
+	done
+
+	check_targets
 
 	mkdir -p -- \
 		"$HOME/.config" \
@@ -133,6 +135,8 @@ deploy() {
 }
 
 remove() {
+	check_targets
+
 	unlink "$NVIM_SOURCE" "$NVIM_TARGET"
 	unlink "$EDITOR_SOURCE" "$EDITOR_TARGET"
 	unlink "$DESKTOP_SOURCE" "$DESKTOP_TARGET"
