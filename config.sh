@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
-readonly NVIM_SOURCE="$SCRIPT_DIR/.config/nvim"
+readonly NVIM_SOURCE="$SCRIPT_DIR/config"
 readonly EDITOR_SOURCE="$SCRIPT_DIR/.bashrc.d/set_editor.sh"
 readonly DESKTOP_SOURCE="$SCRIPT_DIR/.local/share/applications/org.neovim.nvim.desktop"
 
