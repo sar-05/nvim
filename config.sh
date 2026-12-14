@@ -5,8 +5,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
 readonly NVIM_SOURCE="$SCRIPT_DIR/config"
-readonly EDITOR_SOURCE="$SCRIPT_DIR/.bashrc.d/set_editor.sh"
-readonly DESKTOP_SOURCE="$SCRIPT_DIR/.local/share/applications/org.neovim.nvim.desktop"
+readonly EDITOR_SOURCE="$SCRIPT_DIR/extras/set_editor.sh"
+readonly DESKTOP_SOURCE="$SCRIPT_DIR/extras/org.neovim.nvim.desktop"
 
 readonly NVIM_TARGET="$HOME/.config/nvim"
 readonly EDITOR_TARGET="$HOME/.bashrc.d/set_editor.sh"
